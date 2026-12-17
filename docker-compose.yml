@@ -31,7 +31,8 @@ services:
       - PORT=4000
       - NODE_ENV=development
     depends_on:
-      - database
+      database:
+        condition: service_healthy
   pgAdmin:
     image: dpage/pgadmin4
     ports: 
@@ -62,10 +63,17 @@ services:
       POSTGRES_PASSWORD: theSeniorDev # The PostgreSQL password (useful to connect to the database)
       POSTGRES_DB: movie_api_db # The PostgreSQL default database (automatically created at first launch)
     command: ["postgres", "-c", "log_statement=all", "-c", "log_destination=stderr"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d movie_api_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes: 
+      # Postgres 18+ keeps data under /var/lib/postgresql/<version>. Mounting
+      # the old /var/lib/postgresql/data path makes the image exit on startup.
       - type: bind
         source: ./database/postgres
-        target: /var/lib/postgresql/data
+        target: /var/lib/postgresql
         bind: 
           create_host_path: true # Create the directory if it does not exist
 

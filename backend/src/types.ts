@@ -1,4 +1,4 @@
-import { Application } from 'express'
+import { Server } from 'http'
 import { DataSource } from 'typeorm'
 
 export interface ServerConfig {
@@ -16,7 +16,7 @@ export interface dbConfig {
 }
 
 export interface ApplicationServer {
-    app: Application
+    app: Server
     dbClient: DataSource
 }
 

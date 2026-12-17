@@ -8,5 +8,6 @@ createServer(config).then((appSever: ApplicationServer) => {
     appSever.app.listen(config.port, () => {
         logger.info(`REST API Server is running at: http://localhost:${config.port}/`)
         logger.info(`REST API Docs: http://localhost:${config.port}/docs`)
+        logger.info(`GraphQL running at: http://localhost:${config.port}/graphql`)
     })
 })
