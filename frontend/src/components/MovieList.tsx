@@ -5,10 +5,11 @@ import settings from "../settings";
 import { ErrorMessage } from "./styled";
 import LoadingIndicator from "./styled/LoadingIndicator";
 import MovieCardSkeleton from "./MovieCardSkeleton";
+import { ErrorLike } from "@apollo/client";
 
 interface MovieListProps {
   movieList: Movie[];
-  error?: ApiError | null;
+  error?: ErrorLike | null;
   loading?: boolean;
 }
 

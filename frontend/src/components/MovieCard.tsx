@@ -37,7 +37,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
         height="238"
         width="154"
         src={movieApiClient.buildMoviePosterUrl(
-          movie.poster_path,
+          movie.posterPath,
           ImageSize.small
         )}
       ></img>
@@ -49,7 +49,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
           {movie.title}
         </MovieTitle>
         <ReleaseDate $color={theme.foreground}>
-          Release Date: {formatDate(movie.release_date)}
+          Release Date: {formatDate(movie.releaseDate ?? movie.release_date)}
         </ReleaseDate>
         <MoviePlot $color={theme.foreground}>Plot: {shortPlot}</MoviePlot>
       </MovieCardSummary>

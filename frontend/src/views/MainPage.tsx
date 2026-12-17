@@ -9,6 +9,25 @@ import movieApiClient from "../utils/apiClient";
 import TrendingNow from "../components/TrendingNow";
 import UpcomingMovies from "../components/UpcomingMovies";
 import TopRated from "../components/TopRatedMovies";
+import { gql, TypedDocumentNode } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+
+type GetMoviesData = {
+  movies: Movie[];
+};
+
+const GET_MOVIES: TypedDocumentNode<GetMoviesData> = gql`
+  query GetMovies {
+    movies {
+      id
+      title
+      posterPath
+      releaseDate
+      title
+      overview
+    }
+  }
+`;
 
 export default function MainPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -18,55 +37,33 @@ export default function MainPage() {
   const [currentPage, setCurrentPage] = useState<number>(currentPageParam);
   const [searchText, setSearchText] = useState<string>(searchInputParam);
 
-  const [movieList, setMovieList] = useState<Movie[]>([]);
-  const [error, setFetchError] = useState<ApiError | null>();
-  const [loading, setLoading] = useState<boolean>(true);
+  const { loading, error, data, refetch } = useQuery(GET_MOVIES);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
-  async function getMovies(searchText:string, currentPage:number) {
-    // Set loading to true before the request starts
-    setLoading(true);
-
-    // Fetch the movies from the api
-    const response = await movieApiClient.getMovieList(searchText, currentPage);
-    if ("message" in response) {
-      setFetchError({
-        message: "An error ocurred while fetching the movies",
-        isError: true,
-      });
-    } else {
-      setMovieList(response.results);
-      setTotalPages(response.total_pages);
-      setSuggestions([]);
-    }
-    // Set loading to false after the request is finished
-    setLoading(false);
-
-    // Update the url with the new search params
-    setSearchParams({ search: searchText, page: currentPage.toString() });
-  }
-
   // get suggestions from the api
-  const getSuggestions = useCallback(async function getSuggestions(text: string) {
-    const response = await movieApiClient.getMovieList(text, 1);
-    // missing error and loading state
-    if (!("message" in response)) {
-      setSuggestions(response.results.map((movie) => movie.title));
-    }
-  }, [setSuggestions])
+  const getSuggestions = useCallback(
+    async function getSuggestions(text: string) {
+      const response = await movieApiClient.getMovieList(text, 1);
+      // missing error and loading state
+      if (!("message" in response)) {
+        setSuggestions(response.results.map((movie) => movie.title));
+      }
+    },
+    [setSuggestions]
+  );
   
 
   // Fetch the movies when the component mounts
   useEffect(() => {
-    getMovies(searchText, currentPage);
+    refetch()
   }, []);
 
   
   function onSearchButtonClick() {
     setSuggestions([]);
     setCurrentPage(1);
-    getMovies(searchText, 1);
+    refetch()
   }
 
   function onChangeSearchText(text: string) {
@@ -81,19 +78,19 @@ export default function MainPage() {
 
   function onPageChange(page: number) {
     setCurrentPage(page);
-    getMovies(searchText, page);
+    refetch()
   }
 
   function onSuggestionClick(suggestion: string) {
     setSearchText(suggestion);
     setCurrentPage(1);
-    getMovies(suggestion, 1);
+    refetch()
   }
 
   return (
     <PageContainer>
       <SearchBar onSuggestionClick={onSuggestionClick} onChange={onChangeSearchText} value={searchText} onButtonClick={onSearchButtonClick} suggestions={suggestions} setSuggestions={setSuggestions}/>
-      <MovieList movieList={movieList} error={error} loading={loading}/>
+      <MovieList movieList={data?.movies ?? []} error={error} loading={loading}/>
       <Pagination
         currentPage={currentPage}
         lastPage={totalPages}

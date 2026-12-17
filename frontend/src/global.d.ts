@@ -10,8 +10,10 @@ type Movie = {
   adult: boolean;
   original_title: string;
   poster_path: string;
+  posterPath?: string;
   id: number;
   release_date: string;
+  releaseDate?: string;
   title: string;
   overview: string;
   backdrop_path: string;

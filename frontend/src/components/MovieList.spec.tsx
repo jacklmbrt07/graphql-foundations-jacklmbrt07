@@ -44,7 +44,7 @@ describe("MovieList", () => {
 
   test("displays error message when API call fails", async () => {
     // Arrange
-    const error = { message: "Failed to fetch", isError: true } as ApiError;
+    const error = { name: "Error", message: "Failed to fetch" };
 
     // Act
     render(<MovieList error={error} movieList={[]}/>);

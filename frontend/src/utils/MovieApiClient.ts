@@ -34,7 +34,7 @@ export default class ApiClient {
     }
   }
 
-  buildMoviePosterUrl(relativeUrl: string, size: ImageSize = ImageSize.small): string {
+  buildMoviePosterUrl(relativeUrl?: string, size: ImageSize = ImageSize.small): string {
     if (!relativeUrl) return placeholder;
     const apiImgSizes = {
       micro: "w92",
