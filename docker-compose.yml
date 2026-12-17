@@ -1,0 +1,86 @@
+version: '3.9'
+
+services:
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports: 
+      - 3000:3000
+    environment:
+      - NODE_ENV=development
+    volumes: 
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    ports: 
+      - 4000:4000
+      - 3001:3001
+    volumes: 
+      - ./backend/src:/app/src
+    environment:
+      - DB_HOST=database
+      - DB_USER=root
+      - DB_PASSWORD=theSeniorDev
+      - DB_NAME=movie_api_db
+      - DB_PORT=5432
+      - PORT=4000
+      - NODE_ENV=development
+    depends_on:
+      - database
+  pgAdmin:
+    image: dpage/pgadmin4
+    ports: 
+      - 5001:5001
+    environment:
+      PGADMIN_DEFAULT_EMAIL: bogdan@theseniordev.com
+      PGADMIN_DEFAULT_PASSWORD: theSeniorDev
+      PGADMIN_LISTEN_PORT: 5001
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    links:
+      - "database:db"
+    configs:
+      - source: servers.json
+        target: /pgadmin4/servers.json
+      - source: pgpass
+        target: /pgpass
+    depends_on:
+      - database
+  database:
+    # Official Postgres image from DockerHub (we use the last version)
+    image: 'postgres:latest'
+    restart: always # Restart the container automatically if it crashes
+    ports: 
+      - 5432:5432 # Publish the port 5432 of the container to the port 5432 of the host machine
+    environment:
+      POSTGRES_USER: root # The PostgreSQL user (useful to connect to the database)
+      POSTGRES_PASSWORD: theSeniorDev # The PostgreSQL password (useful to connect to the database)
+      POSTGRES_DB: movie_api_db # The PostgreSQL default database (automatically created at first launch)
+    command: ["postgres", "-c", "log_statement=all", "-c", "log_destination=stderr"]
+    volumes: 
+      - type: bind
+        source: ./database/postgres
+        target: /var/lib/postgresql/data
+        bind: 
+          create_host_path: true # Create the directory if it does not exist
+
+configs:
+  pgpass:
+    content: database:5432:*:root:theSeniorDev
+  servers.json:
+    content: |
+      {"Servers": {"1": {
+        "Group": "Servers",
+        "Name": "My Local Postgres Database",
+        "Host": "database",
+        "Port": 5432,
+        "MaintenanceDB": "postgres",
+        "Username": "root",
+        "PassFile": "/pgpass",
+        "SSLMode": "prefer"
+      }}}

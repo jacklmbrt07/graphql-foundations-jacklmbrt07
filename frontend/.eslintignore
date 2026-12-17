@@ -1,0 +1,8 @@
+# webpack config files
+*.config.js
+
+# jest config files
+jest.config.js
+
+
+

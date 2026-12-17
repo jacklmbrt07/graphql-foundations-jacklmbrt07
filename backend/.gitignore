@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+
+# database
+.db/postgres-data/**/*
+
+# env
+.env.development*
+.env.production*
