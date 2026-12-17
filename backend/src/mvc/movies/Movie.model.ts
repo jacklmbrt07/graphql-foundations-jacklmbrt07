@@ -59,7 +59,7 @@ export default class Movie{
     })
     reviews!: MovieReview[]
 
-    @ManyToMany(() => Movie, (movie) => movie.cast)
+    @ManyToMany(() => Actor, (actor) => actor.movies)
     cast!: Actor[]
 
     @Column({ nullable: true})

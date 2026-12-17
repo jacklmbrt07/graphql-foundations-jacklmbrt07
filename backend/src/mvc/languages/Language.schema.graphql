@@ -1,0 +1,6 @@
+type Language {
+  id: ID!
+  name: String
+  iso6391: String
+  englishName: String
+}

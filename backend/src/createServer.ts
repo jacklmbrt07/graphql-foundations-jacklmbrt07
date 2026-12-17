@@ -19,8 +19,7 @@ import limiter from './middleware/rateLimiterMiddleware'
 import CachingService from './services/CachingService'
 import { ApolloServer } from '@apollo/server'
 import { expressMiddleware } from '@as-integrations/express4'
-import typeDefs from './graphql/schema'
-import resolvers from './graphql/resolvers'
+import schema from './graphql/schema'
 
 async function createServer(config: ServerConfig): Promise<ApplicationServer> {
     // 1. Create an Express application
@@ -76,8 +75,7 @@ async function createServer(config: ServerConfig): Promise<ApplicationServer> {
     // 5. Adding GraphQL Server
     // 5.1 Create an Apollo Server
     const server = new ApolloServer({
-        typeDefs,
-        resolvers
+        schema
     })
 
     // 5.2 Start the Apollo Server

@@ -1,0 +1,7 @@
+type ProductionCompany {
+  id: ID!
+  name: String
+  logoPath: String
+  originCountry: String
+  movies: [Movie]
+}

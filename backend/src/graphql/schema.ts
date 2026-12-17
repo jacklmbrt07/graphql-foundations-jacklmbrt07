@@ -1,11 +1,19 @@
-// A schema is a collection of type definitions (hence "typeDefs")
-// that together define the "shape" of queries that are executed against
-// your data.
-const typeDefs = `#graphql
-  # Comments in GraphQL strings (such as this one) start with the hash (#) symbol.
-  type Query {
-    hello: String
-  }
-`;
+import path from "path";
+import { loadSchemaSync } from "@graphql-tools/load";
+import { addResolversToSchema } from "@graphql-tools/schema";
+import { GraphQLFileLoader } from "@graphql-tools/graphql-file-loader";
 
-export default typeDefs;
+import resolvers from "./resolvers";
+
+const schema = loadSchemaSync(path.join(__dirname, "../.."), {
+  // Load the schema from the file system
+  loaders: [new GraphQLFileLoader()],
+});
+
+const schemaWithResolvers = addResolversToSchema({
+  // Add the resolvers to the schema
+  schema,
+  resolvers,
+});
+
+export default schemaWithResolvers; // Export the schema with resolvers

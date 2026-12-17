@@ -1,0 +1,18 @@
+type Movie {
+  id: ID!
+  title: String
+  overview: String
+  tagline: String
+  runtime: Int
+  releaseDate: String
+  revenue: Float
+  posterPath: String
+  tmdbId: Int
+  spokenLanguages: [Language]
+  productionCompanies: [ProductionCompany]
+  productionCountries: [Country]
+  reviews: [MovieReview]
+  cast: [Actor]
+  createdAt: String
+  updatedAt: String
+}

@@ -1,0 +1,7 @@
+type MovieReview {
+  id: ID!
+  authorName: String
+  content: String
+  rating: Int!
+  movie: Movie
+}

@@ -1,0 +1,8 @@
+type Actor {
+  id: ID!
+  firstName: String
+  lastName: String
+  birthDate: String
+  createdAt: String
+  updatedAt: String
+}
