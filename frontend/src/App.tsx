@@ -12,6 +12,7 @@ import ScrollToTop from "./components/ScrollToTop";
 
 // redux
 import { store } from "./store/redux/store";
+import TestPage from "./views/TestPage";
 
 
 const queryClient = new QueryClient();
@@ -37,6 +38,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<MainPage />} />
               <Route path="/movie/:id" element={<LoadableMoviePage />}></Route>
+              <Route path="/test" element={<TestPage />}></Route>
             </Routes>
             <ScrollToTop />
           </Router>
