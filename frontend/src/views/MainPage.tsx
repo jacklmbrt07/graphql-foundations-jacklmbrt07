@@ -18,6 +18,7 @@ type MovieSummary = {
   posterPath: string | null;
   releaseDate: string | null;
   overview: string | null;
+  spokenLanguages: Array<{ englishName: string | null }> | null;
 };
 
 type GetMoviesData = {
@@ -45,6 +46,9 @@ const GET_MOVIES: TypedDocumentNode<GetMoviesData, GetMoviesVariables> = gql`
         releaseDate
         title
         overview
+        spokenLanguages {
+          englishName
+        }
       }
       lastPage
     }

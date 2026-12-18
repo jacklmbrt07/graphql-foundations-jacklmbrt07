@@ -1,5 +1,8 @@
 import { Server } from 'http'
 import { DataSource } from 'typeorm'
+import { BaseContext } from '@apollo/server'
+import DataLoader from 'dataloader'
+import Language from './mvc/languages/Language.model'
 
 export interface ServerConfig {
     port?: number
@@ -36,3 +39,9 @@ export interface Pagination<T>{
     limit: number,
     lastPage: number
 }
+
+export interface GraphQAppContext extends BaseContext {
+    dataLoaders: {
+      languageLoader: DataLoader<string, Language>;
+    };
+  }
