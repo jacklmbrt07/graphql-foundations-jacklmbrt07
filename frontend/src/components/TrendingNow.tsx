@@ -9,7 +9,7 @@ export default function TrendingNow() {
     ApiResponse<Movie>,
     Error
   >({
-    queryKey: ["top-rated-movies"],
+    queryKey: ["trending-movies"],
     queryFn: () => movieApiClient.getMovieListNowPlaying(),
     retry: false,
     initialData: {

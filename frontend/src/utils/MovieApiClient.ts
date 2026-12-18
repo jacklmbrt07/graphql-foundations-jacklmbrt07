@@ -19,13 +19,11 @@ export default class ApiClient {
 
   private async fetchFromApi<T>(url: string): Promise<T> {
     try {
-      const response = await fetch(url, {
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-      });
+      const response = await fetch(url);
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error("An error has occurred while fetching data");
+      }
       return data as T;
     } catch (err) {
       // console.error(err);

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import styled from "styled-components";
 import { useQuery } from "react-query";
 import { useSelector } from "react-redux";
@@ -13,16 +13,6 @@ interface MovieCreditsProps {
   movieId: string;
 }
 
-/* START: And Example of a very expensive computation */
-function someExpensiveComputation() {
-  let result = 1;
-  for (let i = 0; i < 1000000000; i++) {
-    // console.log(`Progress: ${i/100000} %`);
-    result += i;
-  }
-  return result;
-}
-
 const MovieCredits = ({ movieId }: MovieCreditsProps) => {
   const theme = useSelector((state: RootState) => state.themeReducer.theme);
   const { data, isError, error, isFetching } = useQuery<
@@ -33,9 +23,6 @@ const MovieCredits = ({ movieId }: MovieCreditsProps) => {
     queryFn: () => movieApiClient.getMovieCredits(movieId),
     retry: false,
   });
-
-  const expensiveResult = useMemo(() => someExpensiveComputation(), []);
-  /* END: And Example of a very expensive computation */
 
   // render a message if there is an error
   if (isError) {

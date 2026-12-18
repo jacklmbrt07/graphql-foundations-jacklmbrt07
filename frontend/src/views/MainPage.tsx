@@ -9,98 +9,79 @@ import movieApiClient from "../utils/apiClient";
 import TrendingNow from "../components/TrendingNow";
 import UpcomingMovies from "../components/UpcomingMovies";
 import TopRated from "../components/TopRatedMovies";
-import { gql, TypedDocumentNode } from "@apollo/client";
-import { useQuery } from "@apollo/client/react";
-
-type MovieSummary = {
-  id: string;
-  title: string | null;
-  posterPath: string | null;
-  releaseDate: string | null;
-  overview: string | null;
-  spokenLanguages: Array<{ englishName: string | null }> | null;
-};
-
-type GetMoviesData = {
-  movies: {
-    data: Array<MovieSummary | null> | null;
-    lastPage: number | null;
-  } | null;
-};
-
-type GetMoviesVariables = {
-  page?: number;
-  limit?: number;
-  query?: {
-    title?: string;
-  };
-};
-
-const GET_MOVIES: TypedDocumentNode<GetMoviesData, GetMoviesVariables> = gql`
-  query GetMovies($page: Int, $limit: Int, $query: MovieListInput) {
-    movies(query: $query, page: $page, limit: $limit) {
-      data {
-        id
-        title
-        posterPath
-        releaseDate
-        title
-        overview
-        spokenLanguages {
-          englishName
-        }
-      }
-      lastPage
-    }
-  }
-`;
 
 export default function MainPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchInputParam = searchParams.get("search") || "";
-  const currentPageParam = Number(searchParams.get("page")) || 0;
+  const searchInputParam = searchParams.get("search") || "Star Wars";
+  const currentPageParam = Number(searchParams.get("page")) || 1;
 
   const [currentPage, setCurrentPage] = useState<number>(currentPageParam);
   const [searchText, setSearchText] = useState<string>(searchInputParam);
 
-  const { loading, error, data, refetch } = useQuery(GET_MOVIES, {
-    variables: { page: currentPage, limit: 10, query: { title: searchText }},
-  }); // Add the page and limit variables to the query
+  const [movieList, setMovieList] = useState<Movie[]>([]);
+  const [error, setFetchError] = useState<ApiError | null>();
+  const [loading, setLoading] = useState<boolean>(true);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
-  // get suggestions from the api
+  async function getMovies(searchText: string, currentPage: number) {
+    setLoading(true);
+
+    try {
+      const response = await movieApiClient.getMovieList(searchText, currentPage);
+      if ("results" in response && Array.isArray(response.results)) {
+        setMovieList(response.results);
+        setTotalPages(response.total_pages);
+        setFetchError(null);
+        setSuggestions([]);
+      } else {
+        setFetchError({
+          message: "An error ocurred while fetching the movies",
+          isError: true,
+        });
+      }
+    } catch {
+      setFetchError({
+        message: "An error ocurred while fetching the movies",
+        isError: true,
+      });
+    }
+
+    setLoading(false);
+    setSearchParams({ search: searchText, page: currentPage.toString() });
+  }
+
   const getSuggestions = useCallback(
     async function getSuggestions(text: string) {
-      const response = await movieApiClient.getMovieList(text, 1);
-      // TMDB error payloads use status_message, not message, and have no results.
-      if ("results" in response && Array.isArray(response.results)) {
-        setSuggestions(response.results.map((movie) => movie.title));
-      } else {
+      try {
+        const response = await movieApiClient.getMovieList(text, 1);
+        if ("results" in response && Array.isArray(response.results)) {
+          setSuggestions(response.results.map((movie) => movie.title));
+        } else {
+          setSuggestions([]);
+        }
+      } catch {
         setSuggestions([]);
       }
     },
     [setSuggestions]
   );
-  
 
-  // Fetch the movies when the component mounts
   useEffect(() => {
-    refetch()
+    getMovies(searchText, currentPage);
   }, []);
 
-  
   function onSearchButtonClick() {
     setSuggestions([]);
     setCurrentPage(1);
-    refetch()
+    getMovies(searchText, 1);
   }
 
   function onChangeSearchText(text: string) {
-    if(text === "") {
+    if (text === "") {
       setSuggestions([]);
       setSearchText("");
-    }else{
+    } else {
       setSearchText(text);
       getSuggestions(text);
     }
@@ -108,33 +89,34 @@ export default function MainPage() {
 
   function onPageChange(page: number) {
     setCurrentPage(page);
-    refetch()
+    getMovies(searchText, page);
   }
 
   function onSuggestionClick(suggestion: string) {
     setSearchText(suggestion);
     setCurrentPage(1);
-    refetch()
+    getMovies(suggestion, 1);
   }
 
   return (
     <PageContainer>
-      <SearchBar onSuggestionClick={onSuggestionClick} onChange={onChangeSearchText} value={searchText} onButtonClick={onSearchButtonClick} suggestions={suggestions} setSuggestions={setSuggestions}/>
-      <MovieList
-        movieList={(data?.movies?.data ?? []).filter(
-          (movie): movie is MovieSummary => movie != null
-        )}
-        error={error}
-        loading={loading}
+      <SearchBar
+        onSuggestionClick={onSuggestionClick}
+        onChange={onChangeSearchText}
+        value={searchText}
+        onButtonClick={onSearchButtonClick}
+        suggestions={suggestions}
+        setSuggestions={setSuggestions}
       />
+      <MovieList movieList={movieList} error={error} loading={loading} />
       <Pagination
         currentPage={currentPage}
-        lastPage={data?.movies?.lastPage ?? 1}
+        lastPage={totalPages}
         onPageChange={onPageChange}
       />
       <TrendingNow />
       <TopRated />
-      <UpcomingMovies/>
+      <UpcomingMovies />
     </PageContainer>
   );
 }

@@ -10,7 +10,6 @@ import {
   SectionTitle,
 } from "./styled";
 import settings from "../settings";
-import e from "express";
 
 interface MovieImagesProps {
   movieId: string;
@@ -18,7 +17,7 @@ interface MovieImagesProps {
 
 const MovieImages = ({ movieId }: MovieImagesProps) => {
   const { data, error, isLoading } = useQuery<MovieImageResponse, Error>({
-    queryKey: ["movie-credits", movieId],
+    queryKey: ["movie-images", movieId],
     queryFn: () => movieApiClient.getMovieImages(movieId),
     retry: false,
   });

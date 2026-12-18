@@ -1,9 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import MovieCard from "./MovieCard";
-import settings from "../settings";
 import { ErrorMessage } from "./styled";
-import LoadingIndicator from "./styled/LoadingIndicator";
 import MovieCardSkeleton from "./MovieCardSkeleton";
 import { ErrorLike } from "@apollo/client";
 
@@ -12,20 +10,21 @@ interface MovieListItem {
   title: string | null;
   overview?: string | null;
   posterPath?: string | null;
+  poster_path?: string | null;
   releaseDate?: string | null;
   release_date?: string;
 }
 
 interface MovieListProps {
   movieList: MovieListItem[];
-  error?: ErrorLike | null;
+  error?: ErrorLike | ApiError | null;
   loading?: boolean;
 }
 
 const movieCardSkeletonList = Array.from({ length: 20 }, (_, i) => i + 1);
 
 function MovieList({ movieList, error, loading }: MovieListProps) {
-  if(loading) {
+  if (loading) {
     return (
       <MovieListContainer>
         <MovieCardListWrapper role="list" data-testid="movie-list">
@@ -36,6 +35,15 @@ function MovieList({ movieList, error, loading }: MovieListProps) {
       </MovieListContainer>
     );
   }
+
+  if (error) {
+    return (
+      <MovieListContainer>
+        <ErrorMessage data-testid="movie-list-error">{error.message}</ErrorMessage>
+      </MovieListContainer>
+    );
+  }
+
   return (
     <MovieListContainer>
       {

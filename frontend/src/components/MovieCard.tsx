@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import chroma from "chroma-js";
@@ -15,6 +15,7 @@ interface MovieCardMovie {
   title: string | null;
   overview?: string | null;
   posterPath?: string | null;
+  poster_path?: string | null;
   releaseDate?: string | null;
   release_date?: string;
 }
@@ -25,15 +26,8 @@ interface MovieCardProps {
 
 export default function MovieCard({ movie }: MovieCardProps) {
   const theme = useSelector((state: RootState) => state.themeReducer.theme);
-  const [shortPlot, setShortPlot] = useState(movie.overview ?? "");
-
-  function plotShorten(text: string, length = 250) {
-    return import("lodash").then((_) => {
-      // dynamic import
-      const shortText = _.default.take(text.split(""), length).join("");
-      setShortPlot(shortText + "...");
-    });
-  }
+  const overview = movie.overview ?? "";
+  const shortPlot = `${overview.slice(0, 250)}...`;
 
   return (
     <MovieCardContainer
@@ -46,7 +40,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
         height="238"
         width="154"
         src={movieApiClient.buildMoviePosterUrl(
-          movie.posterPath ?? undefined,
+          movie.poster_path ?? movie.posterPath ?? undefined,
           ImageSize.small
         )}
       ></img>
@@ -58,7 +52,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
           {movie.title}
         </MovieTitle>
         <ReleaseDate $color={theme.foreground}>
-          Release Date: {formatDate(movie.releaseDate ?? movie.release_date ?? "")}
+          Release Date: {formatDate(movie.release_date ?? movie.releaseDate ?? "")}
         </ReleaseDate>
         <MoviePlot $color={theme.foreground}>Plot: {shortPlot}</MoviePlot>
       </MovieCardSummary>
