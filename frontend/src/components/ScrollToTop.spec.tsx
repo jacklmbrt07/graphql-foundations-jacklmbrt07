@@ -19,7 +19,7 @@ describe("ScrollToTop Component", () => {
     .mockImplementation(() => {});
 
   beforeEach(() => {
-    jest.clearAllMocks;
+    jest.clearAllMocks();
     scrollToSpy.mockClear();
     (useLocation as jest.Mock).mockClear();
   });

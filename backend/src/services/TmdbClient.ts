@@ -103,7 +103,7 @@ class TmdbClient {
     async importMovieList(movieIds: string[]) {
         for (const movieId of movieIds) {
             await this.importMovieById(movieId);
-        };
+        }
     }
 
     async createSpokenLanguages(rawLanguages: CreateLanguageDTO[]) {

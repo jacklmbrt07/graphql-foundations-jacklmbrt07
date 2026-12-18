@@ -9,7 +9,5 @@ export default function debounce<T extends (...args: any[]) => any>(func: T, wai
 
         clearTimeout(timeout);
         timeout = window.setTimeout(later, wait) as unknown as number;
-
-        return;
     } as T;
 }

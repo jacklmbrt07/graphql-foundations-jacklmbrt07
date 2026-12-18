@@ -7,9 +7,12 @@ import TopRatedMovies from "./TopRatedMovies";
 import movieApiClient from "../utils/apiClient";
 
 jest.mock("../utils/movieApiClient");
-jest.mock("./SimpleMovieCard", () => (props: any) => (
-  <div data-testid={props["data-testid"]}>{props.movie.title}</div>
-));
+jest.mock("./SimpleMovieCard", () => {
+  function SimpleMovieCardMock(props: { "data-testid"?: string; movie: { title: string } }) {
+    return <div data-testid={props["data-testid"]}>{props.movie.title}</div>;
+  }
+  return SimpleMovieCardMock;
+});
 
 describe("TopRated Movies Component", () => {
   const mockMovieOne: Movie = {

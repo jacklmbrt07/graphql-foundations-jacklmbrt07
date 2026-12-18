@@ -25,6 +25,8 @@ module.exports = {
   rules: {
     "no-empty-function": "off",
     "@typescript-eslint/no-empty-function": "off",
+    // The app uses the React 17+ JSX transform, so React does not need to be in scope.
+    "react/react-in-jsx-scope": "off",
   },
   settings: {
     react: {

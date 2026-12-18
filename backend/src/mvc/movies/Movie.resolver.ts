@@ -12,7 +12,7 @@ const MovieResolver = {
   Movie: {
     spokenLanguages: async (
       parent: MovieWithRelationIds,
-      args: {},
+      args: Record<string, never>,
       context: GraphQAppContext
     ) => {
       const languageLoader = context.dataLoaders.languageLoader

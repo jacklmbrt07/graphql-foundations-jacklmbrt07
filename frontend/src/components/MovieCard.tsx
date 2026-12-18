@@ -66,7 +66,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
   );
 }
 
-//export default React.memo(MovieCard);
+// export default React.memo(MovieCard);
 
 interface ReleaseDateProps {
   $color: string;

@@ -28,7 +28,7 @@ export default function MoviePage() {
   const renderStars = useCallback(
     (movieData: FullMovieResponse) => {
       const rating = Math.round(movieData.vote_average / 2);
-      let stars = [];
+      const stars = [];
       for (let i = 1; i <= 5; i++) {
         stars.push(
           i <= rating ? <RegularStar key={i} /> : <SolidStar key={i} />

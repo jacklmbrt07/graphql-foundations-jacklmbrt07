@@ -6,7 +6,7 @@ export const MovieCreateInputSchema = Joi.object({
     tagline: Joi.string().max(1000).allow('').optional(),
     release_date: Joi.date(),
     runtime: Joi.string()
-        .regex(/^([0-9]{2})\:([0-9]{2}):([0-9]{2})$/)
+        .regex(/^([0-9]{2}):([0-9]{2}):([0-9]{2})$/)
         .required()
         .messages({
             'string.regex': 'Runtime does not matches the format HH:MM:SS'
@@ -23,7 +23,7 @@ export const MovieUpdateInputSchema = MovieCreateInputSchema.concat(
         tagline: Joi.string().max(1000).optional().allow(''),
         release_date: Joi.date().optional(),
         runtime: Joi.string()
-            .regex(/^([0-9]{2})\:([0-9]{2}):([0-9]{2})$/)
+            .regex(/^([0-9]{2}):([0-9]{2}):([0-9]{2})$/)
             .required()
             .messages({
                 'string.regex': 'Runtime does not matches the format HH:MM:SS'
