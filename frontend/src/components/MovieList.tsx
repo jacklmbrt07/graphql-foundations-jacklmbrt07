@@ -7,8 +7,17 @@ import LoadingIndicator from "./styled/LoadingIndicator";
 import MovieCardSkeleton from "./MovieCardSkeleton";
 import { ErrorLike } from "@apollo/client";
 
+interface MovieListItem {
+  id: string | number;
+  title: string | null;
+  overview?: string | null;
+  posterPath?: string | null;
+  releaseDate?: string | null;
+  release_date?: string;
+}
+
 interface MovieListProps {
-  movieList: Movie[];
+  movieList: MovieListItem[];
   error?: ErrorLike | null;
   loading?: boolean;
 }

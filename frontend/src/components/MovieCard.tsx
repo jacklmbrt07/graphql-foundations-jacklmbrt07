@@ -10,13 +10,22 @@ import settings from "../settings";
 import { ImageSize } from "../utils/MovieApiClient";
 import { formatDate } from "../utils/formatDate";
 
+interface MovieCardMovie {
+  id: string | number;
+  title: string | null;
+  overview?: string | null;
+  posterPath?: string | null;
+  releaseDate?: string | null;
+  release_date?: string;
+}
+
 interface MovieCardProps {
-  movie: Movie;
+  movie: MovieCardMovie;
 }
 
 export default function MovieCard({ movie }: MovieCardProps) {
   const theme = useSelector((state: RootState) => state.themeReducer.theme);
-  const [shortPlot, setShortPlot] = useState(movie.overview);
+  const [shortPlot, setShortPlot] = useState(movie.overview ?? "");
 
   function plotShorten(text: string, length = 250) {
     return import("lodash").then((_) => {
@@ -37,7 +46,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
         height="238"
         width="154"
         src={movieApiClient.buildMoviePosterUrl(
-          movie.posterPath,
+          movie.posterPath ?? undefined,
           ImageSize.small
         )}
       ></img>
@@ -49,7 +58,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
           {movie.title}
         </MovieTitle>
         <ReleaseDate $color={theme.foreground}>
-          Release Date: {formatDate(movie.releaseDate ?? movie.release_date)}
+          Release Date: {formatDate(movie.releaseDate ?? movie.release_date ?? "")}
         </ReleaseDate>
         <MoviePlot $color={theme.foreground}>Plot: {shortPlot}</MoviePlot>
       </MovieCardSummary>

@@ -12,21 +12,32 @@ import TopRated from "../components/TopRatedMovies";
 import { gql, TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
+type MovieSummary = {
+  id: string;
+  title: string | null;
+  posterPath: string | null;
+  releaseDate: string | null;
+  overview: string | null;
+};
+
 type GetMoviesData = {
   movies: {
-    data: Movie[];
-    lastPage: number;
-  };
+    data: Array<MovieSummary | null> | null;
+    lastPage: number | null;
+  } | null;
 };
 
 type GetMoviesVariables = {
   page?: number;
   limit?: number;
+  query?: {
+    title?: string;
+  };
 };
 
 const GET_MOVIES: TypedDocumentNode<GetMoviesData, GetMoviesVariables> = gql`
-  query GetMovies($page: Int, $limit: Int) {
-    movies(page: $page, limit: $limit) {
+  query GetMovies($page: Int, $limit: Int, $query: MovieListInput) {
+    movies(query: $query, page: $page, limit: $limit) {
       data {
         id
         title
@@ -42,14 +53,14 @@ const GET_MOVIES: TypedDocumentNode<GetMoviesData, GetMoviesVariables> = gql`
 
 export default function MainPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchInputParam = searchParams.get("search") || "Star Wars";
-  const currentPageParam = Number(searchParams.get("page")) || 1;
+  const searchInputParam = searchParams.get("search") || "";
+  const currentPageParam = Number(searchParams.get("page")) || 0;
 
   const [currentPage, setCurrentPage] = useState<number>(currentPageParam);
   const [searchText, setSearchText] = useState<string>(searchInputParam);
 
   const { loading, error, data, refetch } = useQuery(GET_MOVIES, {
-    variables: { page: currentPage, limit: 10 },
+    variables: { page: currentPage, limit: 10, query: { title: searchText }},
   }); // Add the page and limit variables to the query
   const [totalPages, setTotalPages] = useState<number>(1);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -58,9 +69,11 @@ export default function MainPage() {
   const getSuggestions = useCallback(
     async function getSuggestions(text: string) {
       const response = await movieApiClient.getMovieList(text, 1);
-      // missing error and loading state
-      if (!("message" in response)) {
+      // TMDB error payloads use status_message, not message, and have no results.
+      if ("results" in response && Array.isArray(response.results)) {
         setSuggestions(response.results.map((movie) => movie.title));
+      } else {
+        setSuggestions([]);
       }
     },
     [setSuggestions]
@@ -103,10 +116,16 @@ export default function MainPage() {
   return (
     <PageContainer>
       <SearchBar onSuggestionClick={onSuggestionClick} onChange={onChangeSearchText} value={searchText} onButtonClick={onSearchButtonClick} suggestions={suggestions} setSuggestions={setSuggestions}/>
-      <MovieList movieList={data?.movies.data ?? []} error={error} loading={loading}/>
+      <MovieList
+        movieList={(data?.movies?.data ?? []).filter(
+          (movie): movie is MovieSummary => movie != null
+        )}
+        error={error}
+        loading={loading}
+      />
       <Pagination
         currentPage={currentPage}
-        lastPage={data?.movies.lastPage ?? 1}
+        lastPage={data?.movies?.lastPage ?? 1}
         onPageChange={onPageChange}
       />
       <TrendingNow />
