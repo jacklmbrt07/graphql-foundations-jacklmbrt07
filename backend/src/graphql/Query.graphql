@@ -1,4 +1,11 @@
 type Query {
-  movies: [Movie]
-  movie(id: ID!): Movie
+    movies(page: Int, limit: Int): PaginatedMovieList
+    movie(id: ID!): Movie
+}
+
+type PaginatedMovieList {
+    data: [Movie]
+    page: Int
+    limit: Int
+    lastPage: Int
 }

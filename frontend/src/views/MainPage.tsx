@@ -13,18 +13,29 @@ import { gql, TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 
 type GetMoviesData = {
-  movies: Movie[];
+  movies: {
+    data: Movie[];
+    lastPage: number;
+  };
 };
 
-const GET_MOVIES: TypedDocumentNode<GetMoviesData> = gql`
-  query GetMovies {
-    movies {
-      id
-      title
-      posterPath
-      releaseDate
-      title
-      overview
+type GetMoviesVariables = {
+  page?: number;
+  limit?: number;
+};
+
+const GET_MOVIES: TypedDocumentNode<GetMoviesData, GetMoviesVariables> = gql`
+  query GetMovies($page: Int, $limit: Int) {
+    movies(page: $page, limit: $limit) {
+      data {
+        id
+        title
+        posterPath
+        releaseDate
+        title
+        overview
+      }
+      lastPage
     }
   }
 `;
@@ -37,7 +48,9 @@ export default function MainPage() {
   const [currentPage, setCurrentPage] = useState<number>(currentPageParam);
   const [searchText, setSearchText] = useState<string>(searchInputParam);
 
-  const { loading, error, data, refetch } = useQuery(GET_MOVIES);
+  const { loading, error, data, refetch } = useQuery(GET_MOVIES, {
+    variables: { page: currentPage, limit: 10 },
+  }); // Add the page and limit variables to the query
   const [totalPages, setTotalPages] = useState<number>(1);
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
@@ -90,10 +103,10 @@ export default function MainPage() {
   return (
     <PageContainer>
       <SearchBar onSuggestionClick={onSuggestionClick} onChange={onChangeSearchText} value={searchText} onButtonClick={onSearchButtonClick} suggestions={suggestions} setSuggestions={setSuggestions}/>
-      <MovieList movieList={data?.movies ?? []} error={error} loading={loading}/>
+      <MovieList movieList={data?.movies.data ?? []} error={error} loading={loading}/>
       <Pagination
         currentPage={currentPage}
-        lastPage={totalPages}
+        lastPage={data?.movies.lastPage ?? 1}
         onPageChange={onPageChange}
       />
       <TrendingNow />
